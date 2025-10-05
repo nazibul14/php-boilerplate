@@ -7,6 +7,13 @@ class Router
 
     private array $routes = [];
 
+    /**
+     * @param string   $path
+     * @param callable $action
+     * @param array    $middlewares
+     *
+     * @return void
+     */
     public function get(
       string $path,
       callable $action,
@@ -18,6 +25,13 @@ class Router
         ];
     }
 
+    /**
+     * @param string   $path
+     * @param callable $action
+     * @param array    $middlewares
+     *
+     * @return void
+     */
     public function post(
       string $path,
       callable $action,
@@ -29,6 +43,12 @@ class Router
         ];
     }
 
+    /**
+     * @param string $uri
+     * @param string $method
+     *
+     * @return void
+     */
     public function dispatch(string $uri, string $method)
     {
         $path = parse_url($uri, PHP_URL_PATH);
