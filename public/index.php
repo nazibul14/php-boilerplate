@@ -1,12 +1,14 @@
 <?php
 
 use App\Config\EnvLoader;
+use App\Routing\Request;
 
 require_once __DIR__ . '/../vendor/autoload.php';
 
-/* read and load .env file */
+/** read and load .env file */
 EnvLoader::load(__DIR__ . '/../.env');
 
-/* move request to router */
+/** move request to router */
+$request = new Request();
 $router = require __DIR__ . '/../routes/web.php';
-$router->dispatch($_SERVER['REQUEST_URI'], $_SERVER['REQUEST_METHOD']);
+$router->dispatch($request);

@@ -2,6 +2,8 @@
 
 namespace App\Controllers;
 
+use App\Routing\Request;
+use App\Routing\Response;
 use App\Services\UserService;
 
 class UserController
@@ -16,10 +18,9 @@ class UserController
     /**]
      * @return void
      */
-    public function index()
+    public function index(Request $req, Response $res)
     {
         $users = $this->service->listUsers();
-        header('Content-Type: application/json');
-        echo json_encode($users);
+        return $res->setStatus(200)->json($users);
     }
 }

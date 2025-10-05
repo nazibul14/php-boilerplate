@@ -7,65 +7,57 @@ class Router
 
     private array $routes = [];
 
-    /**
-     * @param string   $path
-     * @param callable $action
-     * @param array    $middlewares
-     *
-     * @return void
-     */
-    public function get(
-      string $path,
-      callable $action,
-      array $middlewares = []
-    ) {
-        $this->routes['GET'][$path] = [
-          'action'      => $action,
-          'middlewares' => $middlewares,
-        ];
-    }
-
-    /**
-     * @param string   $path
-     * @param callable $action
-     * @param array    $middlewares
-     *
-     * @return void
-     */
-    public function post(
-      string $path,
-      callable $action,
-      array $middlewares = []
-    ) {
-        $this->routes['POST'][$path] = [
-          'action'      => $action,
-          'middlewares' => $middlewares,
-        ];
-    }
-
-    /**
-     * @param string $uri
-     * @param string $method
-     *
-     * @return void
-     */
-    public function dispatch(string $uri, string $method)
+    public function add($method, $path, $handler, $middlewares = [])
     {
-        $path = parse_url($uri, PHP_URL_PATH);
+        $this->routes[] = [
+          'method'      => $method,
+          'path'        => $path,
+          'handler'     => $handler,
+          'middlewares' => $middlewares,
+        ];
+    }
 
-        if (!isset($this->routes[$method][$path])) {
-            http_response_code(404);
-            echo json_encode(['error' => 'Route not found']);
-            return;
+    public function dispatch(Request $request)
+    {
+        $response = new Response();
+        $requestPath = rtrim($request->getPath(), '/');
+        if ($requestPath === '') $requestPath = '/';
+        $requestMethod = $request->getMethod();
+
+        foreach ($this->routes as $route) {
+            $routePath = rtrim($route['path'], '/');
+            if ($routePath === '') $routePath = '/';
+
+            if ($route['method'] === $requestMethod && $routePath === $requestPath) {
+
+                /** Run middlewares */
+                foreach ($route['middlewares'] as $middleware) {
+                    $instance = new $middleware();
+                    $instance->handle($request);
+                }
+
+                /** Handle Closure or Controller call */
+                $handler = $route['handler'];
+
+                if (is_callable($handler)) {
+                    return $handler($request, $response);
+                }
+
+                if (is_array($handler) && count($handler) === 2) {
+                    [$controller, $method] = $handler;
+                    if (is_string($controller) && class_exists($controller)) {
+                        $controller = new $controller();
+                    }
+                    if (method_exists($controller, $method)) {
+                        return $controller->$method($request, $response);
+                    }
+                }
+
+                throw new \Exception("Invalid route handler");
+            }
         }
 
-        $route = $this->routes[$method][$path];
-
-        foreach ($route['middlewares'] as $middleware) {
-            $middleware->handle();
-        }
-
-        call_user_func($route['action']);
+        $response->setStatus(404)->json(['error' => 'Route not found']);
     }
 
 }
