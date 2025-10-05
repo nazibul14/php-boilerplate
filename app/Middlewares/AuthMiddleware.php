@@ -5,7 +5,7 @@ namespace App\Middlewares;
 use App\Routing\Request;
 use App\Routing\Response;
 
-class AuthMiddleware
+class AuthMiddleware implements MiddlewareInterface
 {
 
     public function handle(Request $request)
