@@ -10,6 +10,10 @@ class Config
         return $_ENV[$key] ?? getenv($key) ?: $default;
     }
 
+    /**
+     * get mysql db configuration
+     * @return array
+     */
     public static function getMysqlConfig()
     {
         return [

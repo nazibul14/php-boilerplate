@@ -14,7 +14,11 @@ class UserRepository
         $this->db = $db;
     }
 
-    public function getAllUsers(): array
+    /**
+     * get all users
+     * @return \App\Models\User[]
+     */
+    public function getAllUsers()
     {
         $stmt = $this->db->query("SELECT name, email FROM users");
         $results = $stmt->fetchAll(PDO::FETCH_ASSOC);

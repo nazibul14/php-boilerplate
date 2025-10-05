@@ -13,7 +13,10 @@ class UserController
         $this->service = $service;
     }
 
-    public function index(): void
+    /**]
+     * @return void
+     */
+    public function index()
     {
         $users = $this->service->listUsers();
         header('Content-Type: application/json');
